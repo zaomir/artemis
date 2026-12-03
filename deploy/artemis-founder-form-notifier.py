@@ -11,7 +11,18 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-CHAT = "-1004389492905"
+BRIDGE_GROUP = "-1004389492905"
+
+
+def private_destination():
+    try:
+        value = Path("/etc/founder-telegram-chat-id").read_text(encoding="ascii").strip()
+    except (OSError, UnicodeError):
+        return ""
+    return value if re.fullmatch(r"[1-9][0-9]{5,15}", value) else ""
+
+
+CHAT = private_destination()
 BASE = "https://api.telegram.org/bot"
 LABEL = {
     "C": "Крит: новая заявка",
@@ -56,11 +67,11 @@ def provisioned_bot():
         )
         config = dict(line.split("=", 1) for line in json.loads(raw) if "=" in line)
         token = config.get("TELEGRAM_BOT_TOKEN", "")
-        if config.get("TELEGRAM_CHAT_ID") != CHAT or not re.fullmatch(r"[0-9]+:[\w-]+", token, re.ASCII):
+        if config.get("TELEGRAM_CHAT_ID") != BRIDGE_GROUP or not CHAT or not re.fullmatch(r"[0-9]+:[\w-]+", token, re.ASCII):
             raise ValueError()
         bot = telegram(token, "getMe")
         chat = telegram(token, "getChat", chat_id=CHAT)
-        if str(bot.get("username", "")).casefold() != "wahatgbot" or str(chat.get("id")) != CHAT:
+        if str(bot.get("username", "")).casefold() != "wahatgbot" or str(chat.get("id")) != CHAT or chat.get("type") != "private":
             raise ValueError()
         return token
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
