@@ -1,0 +1,10 @@
+[Unit]
+Description=Scan committed Artemis website forms every minute
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=5s
+Persistent=true
+
+[Install]
+WantedBy=timers.target
